@@ -5,6 +5,7 @@ using Repository.Layer.Repositories.Order;
 using Repository.Layer.Repositories.OrdersItem;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace BusinessLogic.Layer.Services.OrderItems
 {
@@ -78,7 +79,57 @@ namespace BusinessLogic.Layer.Services.OrderItems
 
         public List<OrderDto> GetAllOrders()
         {
-            throw new NotImplementedException();
+            try
+            {
+                var orderEntities = _orderRepository.getOrders();
+                List<OrderDto> orders = new List<OrderDto>();
+
+                foreach (var orderEntity in orderEntities)
+                {
+                    OrderDto orderDto = new OrderDto
+                    {
+                        Id = orderEntity.Id,
+                        CustomerName = orderEntity.Contains("new_name") ? orderEntity["new_name"].ToString() : string.Empty,
+                        Discount = orderEntity.Contains("new_discount") ? Convert.ToDecimal(((Money)orderEntity["new_discount"]).Value) : 0,
+                        TotalAfterDiscount = orderEntity.Contains("new_totalafterdiscount") ? ((Money)orderEntity["new_totalafterdiscount"]).Value : 0,
+                        SubtotalBase = orderEntity.Contains("new_subtotal_base") ? ((Money)orderEntity["new_subtotal_base"]).Value : 0,
+                        StateCode = orderEntity.Contains("statecode") ? ((OptionSetValue)orderEntity["statecode"]).Value : 0,
+                        StatusCode = orderEntity.Contains("statuscode") ? ((OptionSetValue)orderEntity["statuscode"]).Value : 0,
+
+                        OrderItems = new List<OrderItemDto>()
+                    };
+
+                    // ✅ Fetch related order items
+
+                    var relatedItems = _orderItemsRepository.GetAllOrderItems().Where(item =>
+                        item.Contains("new_related_order") &&
+                        ((EntityReference)item["new_related_order"]).Id == orderEntity.Id);
+
+                    foreach (var itemEntity in relatedItems)
+                    {
+                        OrderItemDto orderItem = new OrderItemDto
+                        {
+                            Id = itemEntity.Id,
+                            Quantity = itemEntity.Contains("new_quantity") ? Convert.ToInt32(itemEntity["new_quantity"]) : 0,
+                            TotalPrice = itemEntity.Contains("new_totalprice") ? ((Money)itemEntity["new_totalprice"]).Value : 0,
+                            MenuItem = new MenuItemDto
+                            {
+                                Id = ((EntityReference)itemEntity["new_menuitem"]).Id,
+
+                            }
+                        };
+                        orderDto.OrderItems.Add(orderItem);
+                    }
+
+                    orders.Add(orderDto);
+                }
+
+                return orders;
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Error retrieving orders: {ex.Message}");
+            }
         }
 
         public OrderDto GetOrderById(Guid id)

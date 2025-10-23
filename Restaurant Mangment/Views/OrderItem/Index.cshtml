@@ -1,7 +1,51 @@
-﻿
+﻿@model List<BusinessLogic.Layer.Dtos.OrderDto>
+
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Orders List";
 }
 
-<h2>Index</h2>
+<h2>All Orders</h2>
 
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Order Name</th>
+            <th>Discount</th>
+            <th>Total After Discount</th>
+            <th>Created On</th>
+            <th>Items</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model)
+        {
+            <tr>
+                <td>@order.CustomerName</td>
+                <td>@order.Discount %</td>
+                <td>@order.TotalAfterDiscount.ToString("C")</td>
+                
+                <td>
+                    <table class="table table-sm table-hover">
+                        <thead>
+                            <tr>
+                                <th>Menu Item</th>
+                                <th>Qty</th>
+                                <th>Total Price</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in order.OrderItems)
+                            {
+                                <tr>
+                                    
+                                    <td>@item.Quantity</td>
+                                    <td>@item.TotalPrice.ToString("C")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

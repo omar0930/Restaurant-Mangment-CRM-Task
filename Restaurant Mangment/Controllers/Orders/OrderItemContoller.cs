@@ -27,7 +27,35 @@ namespace Restaurant_Mangment.Controllers.Orders
             return View(allOrdersItems);
         }
 
+        // ✅ GET: OrderItem/Details/{id}
+        public ActionResult Details(Guid id)
+        {
+            var order = _orderItemsService.GetOrderById(id);
+            if (order == null)
+                return HttpNotFound();
 
+            return View(order);
+        }
+
+        // ✅  Delete
+        [HttpPost]
+        public ActionResult Delete(Guid id)
+        {
+            try
+            {
+                var order = _orderItemsService.GetOrderById(id);
+                if (order != null)
+                {
+                    _orderItemsService.DeleteOrder(order);
+                }
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Error = $"Error deleting order: {ex.Message}";
+                return View("Error");
+            }
+        }
 
 
     }

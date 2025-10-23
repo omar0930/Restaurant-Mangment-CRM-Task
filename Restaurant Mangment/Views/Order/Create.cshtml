@@ -1,0 +1,103 @@
+﻿@model BusinessLogic.Layer.Dtos.OrderDto
+@{
+    ViewBag.Title = "Create Order";
+}
+
+<h2>Create New Order</h2>
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">@ViewBag.Error</div>
+}
+
+@using (Html.BeginForm("Create", "Order", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="form-group">
+        <label>Customer Name</label>
+        @Html.TextBoxFor(m => m.CustomerName, new { @class = "form-control", placeholder = "Enter customer name" })
+    </div>
+
+    <div class="form-group">
+        <label>Discount (%)</label>
+        @Html.TextBoxFor(m => m.Discount, new { @class = "form-control", type = "number", step = "0.01" })
+    </div>
+
+    <div class="form-group">
+        <label>Total After Discount</label>
+        @Html.TextBoxFor(m => m.TotalAfterDiscount, new { @class = "form-control", type = "number", step = "0.01" })
+    </div>
+
+    <div class="form-group">
+        <label>Subtotal (Base)</label>
+        @Html.TextBoxFor(m => m.SubtotalBase, new { @class = "form-control", type = "number", step = "0.01" })
+    </div>
+
+    <div class="form-group">
+        <label>Meal Type</label>
+        @Html.TextBoxFor(m => m.MealType, new { @class = "form-control", placeholder = "OptionSet Value (e.g. 100000000)" })
+    </div>
+
+    <div class="form-group">
+        <label>Status Code</label>
+        @Html.TextBoxFor(m => m.StatusCode, new { @class = "form-control" })
+    </div>
+
+    <h4>Order Items</h4>
+    <table id="orderItemsTable" class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Menu Item</th>
+                <th>Quantity</th>
+                <th>Total Price</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="itemsBody">
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary" onclick="addItem()">+ Add Item</button>
+    <br />
+    <br />
+
+    <input type="submit" value="Create Order" class="btn btn-success" />
+}
+
+@section scripts {
+    <script>
+        let counter = 0;
+
+        function addItem() {
+            const menuItemOptions = `@foreach (var item in (SelectList)ViewBag.MenuItems)
+            {
+                <text><option value="@item.Value">@item.Text</option></text>
+            }`;
+
+            const newRow = `
+                <tr id="row_${counter}">
+                    <td>
+                        <select name="OrderItems[${counter}].MenuItem.Id" class="form-control">
+                            ${menuItemOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" name="OrderItems[${counter}].Quantity" class="form-control" min="1" value="1" />
+                    </td>
+                    <td>
+                        <input type="number" name="OrderItems[${counter}].TotalPrice" class="form-control" step="0.01" />
+                    </td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeRow(${counter})">X</button>
+                    </td>
+                </tr>`;
+            document.getElementById("itemsBody").insertAdjacentHTML("beforeend", newRow);
+            counter++;
+        }
+
+        function removeRow(id) {
+            document.getElementById(`row_${id}`).remove();
+        }
+    </script>
+}
