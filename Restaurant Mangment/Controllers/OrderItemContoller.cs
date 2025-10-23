@@ -7,7 +7,7 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 
-namespace Restaurant_Mangment.Controllers.Orders
+namespace Restaurant_Mangment.Controllers
 {
     public class OrderItemContoller : Controller
     {
